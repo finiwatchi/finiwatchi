@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finiwatchi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Finiwatchi is an app for ranking the movies and shows you watch and seeing what your friends think of them.">
+<meta property="og:title" content="Finiwatchi">
+<meta property="og:description" content="Rank the movies and shows you watch, and see what your friends think of them.">
+<meta name="theme-color" content="#FFF6F0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Figtree:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{background:#FFF9F5;color-scheme:light}
+body{margin:0;color:#281611;font:18px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:linear-gradient(170deg,#FFF9F5,#FEF0E6 50%,#FCE2D3)}
+h1,h2{font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+header,main,footer{padding-inline:max(6vw,22px)}
+header{padding-block:22px}
+.logo{display:block;height:clamp(52px,5vw,62px);width:auto}
+.hero{min-height:calc(100svh - 76px);display:grid;align-content:center;justify-items:center;text-align:center;gap:24px;padding-block:24px 100px}
+h1{font-size:clamp(60px,12vw,168px);line-height:.9}
+.hero p,section p,.last p,footer{color:#5A443C}
+.hero .soon{color:#B23F18}
+.hero p{font-size:clamp(19px,1.8vw,24px);max-width:26em;text-wrap:balance}
+.hero .soon{font-size:17px;font-weight:600}
+section{max-width:1000px;margin:0 auto;padding-block:clamp(56px,8vw,110px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,8vw,120px);align-items:center}
+section:nth-of-type(even) img{order:-1}
+h2{font-size:clamp(38px,5vw,60px);margin-bottom:18px}
+section p{max-width:25em;font-size:19px}
+section img{display:block;width:min(290px,74vw);height:auto;border-radius:38px;margin:0 auto;box-shadow:0 30px 60px -20px rgba(90,36,14,.45)}
+.last{text-align:center;padding-block:clamp(90px,14vw,190px);display:grid;gap:18px;justify-items:center}
+.last h2{font-size:clamp(46px,8vw,104px);margin:0}
+.face{width:clamp(104px,12vw,150px);margin-bottom:14px}
+.open{opacity:0;transform-origin:199.5px 122px;transition:transform .16s ease-in,opacity .05s .14s}
+.shut{transition:opacity .08s .12s}
+/* The face arrives with both eyes open, then winks into the logo. */
+.fx .face:not(.wink) .open{opacity:1}.fx .face:not(.wink) .shut{opacity:0}.fx .wink .open{transform:scaleY(.15)}
+footer{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+:focus-visible{outline:3px solid #281611;outline-offset:4px}
+h1 i,h2 i{font-style:normal;display:inline-block;text-align:center;will-change:transform}
+.nb{white-space:nowrap}
+main{overflow-x:clip}
+/* With motion on, the three sections share one pinned screen and hand over as you scroll. */
+.fx .show{height:460svh}
+.fx .stage{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1300px}
+.fx .stage section{position:absolute;inset:0;padding-block:0;visibility:hidden}
+.fx .stage img{width:auto;height:min(78svh,680px);aspect-ratio:640/1385;will-change:transform}
+.fx .last{min-height:100svh;align-content:center}
+@media(max-width:720px){.fx .stage section{align-content:start;gap:30px;padding-top:max(7svh,36px)}.fx .stage img{width:min(270px,68vw);height:auto}.fx .stage p{font-size:18px}section{grid-template-columns:minmax(0,1fr)}section:nth-of-type(even) img{order:0}section p{max-width:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header><img class="logo" src="logo.svg" width="776" height="248" alt="Finiwatchi"></header>
+<main>
+<div class="hero" id="hero">
+<h1>Rank everything you watch</h1>
+<p>Finiwatchi keeps a list of the movies and shows you've seen, in the order you liked them. Your friends have one too.</p>
+<p class="soon">Coming to iPhone and Android</p>
+</div>
+<div class="show" id="show"><div class="stage">
+<section>
+<div><h2>Pick a favorite</h2>
+<p>Finished a movie? We'll show you another one you've seen and ask which you liked more. A couple of taps later, it has a spot on your list.</p></div>
+<img src="img/compare.webp" width="640" height="1385" loading="lazy" alt="The app asking whether you liked Dune: Part Two or Ex Machina more">
+</section>
+<section>
+<div><h2>A list for every genre</h2>
+<p>Horror goes with horror and comedy goes with comedy. Movies and shows have separate lists. Your score sits next to everyone else's, so you'll know when you're the only one who hated it.</p></div>
+<img src="img/ranking.webp" width="640" height="1385" loading="lazy" alt="A ranked list of sci-fi movies with everyone's score next to yours">
+</section>
+<section>
+<div><h2>See what friends are watching</h2>
+<p>Find out which show they're on, read their reviews and save the good ones for later. If you've both saved the same movie, we'll tell you.</p></div>
+<img src="img/friends.webp" width="640" height="1385" loading="lazy" alt="The app's home screen with the shows three friends are watching">
+</section>
+</div></div>
+<div class="last"><svg class="face" id="face" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="36 38 248.4 248"><rect x="36" y="38" width="248.4" height="248" rx="54" fill="#E25D33"/><g fill="none" stroke="#281611" stroke-linecap="round"><path class="shut" stroke-width="17.5" d="M175.75 122.2a23.75 23.75 0 0 1 47.5 0"/><path stroke-width="31" d="M120.4 165.8v12.5a39.7 39.7 0 0 0 79.4 0v-12.5"/></g><circle cx="120.5" cy="113" r="21.9" fill="#281611"/><circle class="open" cx="199.5" cy="113" r="21.9" fill="#281611"/></svg><h2>What are you watching tonight?</h2><p>Finiwatchi is coming to iPhone and Android.</p></div>
+</main>
+<footer><span>© 2026 Finiwatchi</span><span>Names and scores in the pictures are examples.</span><button type="button" id="motion">Pause background</button></footer>
+<script>
+{
+// Movie titles drift behind the page. Every so often one changes, letter by letter, into another.
+const TITLES="Arrival,Interstellar,Moonlight,Parasite,Whiplash,Get Out,Superbad,Hereditary,The Shining,Zodiac,Knives Out,Past Lives,Little Women,Prisoners,Paddington,Booksmart,Alien,Jaws,Heat,Up,Coco,Her,Drive,Titanic,Inception,Gladiator,Spirited Away,Amelie,Casablanca,Psycho,Vertigo,Rocky,Grease,Clueless,Mean Girls,Shrek,Ratatouille,Memento,Fargo,Goodfellas,The Matrix,Barbie,Oppenheimer,Lady Bird,La La Land,Nope,Us,Dune,Tenet,Se7en,Oldboy,Roma,Aftersun,Challengers,Jurassic Park,Pulp Fiction,Fight Club,The Godfather,Star Wars,Back to the Future,Toy Story,Finding Nemo,Wall-E,Inside Out,Black Swan,Gone Girl,Arrival,Sicario,Ex Machina,Blade Runner,Mad Max,Die Hard,Speed,Scream,Halloween,The Thing,Carrie,It Follows,Midsommar,The Witch,Us,Get Out,Bridesmaids,Step Brothers,Elf,Big,Juno,Easy A,Notting Hill,Before Sunrise,Lost in Translation,Carol,Call Me by Your Name,Brokeback Mountain,The Notebook,Dirty Dancing,Pretty Woman,Ghost,Gravity,The Martian,Avatar,Joker,The Batman,Black Panther,Iron Man,Logan,Creed,Raging Bull,Taxi Driver,Chinatown,Metropolis,Rear Window,The Birds,Some Like It Hot,Singin in the Rain,Seven Samurai,Rashomon,Ikiru,Akira,Your Name,My Neighbor Totoro,Princess Mononoke,Ponyo,Train to Busan,Burning,Minari,Lagaan,Dangal,Three Idiots,Sholay,City of God,Pan's Labyrinth,Coraline,Zootopia,Moana,Frozen,Up in the Air,Whale Rider,Trainspotting,Snatch,Paris Texas,Stand by Me,The Truman Show".split(',').map(t=>t.toUpperCase()).filter((t,i,a)=>a.indexOf(t)===i);
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ',COLORS=[.075,.105,.14];
+const cv=document.getElementById('sky'),g=cv.getContext('2d'),btn=document.getElementById('motion');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const any=(a)=>a[Math.random()*a.length|0],R=(a,b)=>a+Math.random()*(b-a);
+// Titles fade out around the logo so it stays clear.
+const LX=Math.max(innerWidth*.06,22)+95;
+let push=0,lastY=scrollY;
+let W,H,rows=[],T=0,last=0,paused=still.matches,change=1.2,mx=-9999,my=-9999;
+const font=(s)=>`800 ${s}px "Big Shoulders Display","Arial Narrow",sans-serif`;
+const fresh=(near)=>{const used=rows.flatMap(r=>r.words.map(w=>w.text));const left=TITLES.filter(t=>!used.includes(t)&&(!near||Math.abs(t.length-near)<2));return any(left.length?left:TITLES.filter(t=>!near||Math.abs(t.length-near)<4))};
+const letter=(ch)=>({ch,to:ch,at:0,a:R(0,6.28),b:R(.5,1),dx:0,dy:0});
+const word=(x,size)=>{const text=fresh();g.font=font(size);return{text,x,size,color:any(COLORS),l:[...text].map(letter),w:g.measureText(text).width+text.length*size*.05}};
+const build=()=>{
+  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  rows=[];const n=Math.max(5,Math.round(H/(W<700?62:80))),gap=H/n;
+  for(let i=0;i<n;i++){const size=gap*R(.86,1.06),r={y:gap*(i+.5),v:(i%2?1:-1)*R(7,15),size,words:[]};rows.push(r);let x=R(-size*3,0);while(x<W+size*2){const w=word(x,size);r.words.push(w);x+=w.w+size*R(.34,.6)}}
+};
+// Swap a title for another, one letter at a time, passing through a few random letters.
+const morph=(w)=>{const to=fresh(w.text.length),n=Math.max(to.length,w.l.length);w.text=to;while(w.l.length<n)w.l.push(letter(' '));w.l.forEach((c,i)=>{c.to=to[i]||' ';c.at=T+i*.09+.35})};
+const draw=(dt)=>{
+  T+=dt;g.clearRect(0,0,W,H);g.textBaseline='middle';g.textAlign='center';
+  if(dt&&T>change){change=T+R(.35,.8);const seen=rows.flatMap(r=>r.words).filter(w=>w.x<W&&w.x+w.w>0&&!w.l.some(c=>c.at));if(seen.length)morph(any(seen))}
+  for(const r of rows){
+    g.font=font(r.size);
+    for(const w of r.words){
+      w.x+=r.v*dt*(1+Math.abs(push)*22);g.fillStyle=`rgba(226,93,51,${w.color+Math.abs(push)*.14})`;let x=w.x;
+      for(const c of w.l){
+        if(c.at){if(T>=c.at){c.ch=c.to;c.at=0}else if(T>c.at-.35&&Math.random()<dt*16)c.ch=any(ABC)}
+        const cw=c.ch===' '?r.size*.22:g.measureText(c.ch).width;
+        c.w=c.w===undefined?cw:c.w+(cw-c.w)*Math.min(1,dt*10);
+        const cx=x+c.w/2,cy=r.y+Math.sin(T*c.b+c.a)*r.size*.07-push*(c.b-.35)*r.size*1.1,ax=cx-mx,ay=cy-my,far=Math.hypot(ax,ay)||1,shove=far<150?(150-far)*.3:0,e=Math.min(1,dt*6);
+        c.dx+=(ax/far*shove-c.dx)*e;c.dy+=(ay/far*shove-c.dy)*e;
+        if(cx>-r.size&&cx<W+r.size&&c.ch!==' '){g.save();g.globalAlpha=Math.min(1,Math.max(.1,Math.hypot((cx-LX)/210,(cy-50)/75)*1.6-.9));g.translate(cx+c.dx,cy+c.dy);g.rotate(Math.sin(T*c.b*.8+c.a)*(.06+Math.abs(push)*.4));g.fillText(c.ch,0,0);g.restore()}
+        x+=c.w+r.size*.05;
+      }
+      w.w=x-w.x;
+    }
+    // Keep titles in a row from touching, and send the ones that leave to the other side.
+    const s=r.words.sort((a,b)=>a.x-b.x),pad=r.size*.32;
+    if(r.v>0){for(let i=s.length-2;i>=0;i--)s[i].x=Math.min(s[i].x,s[i+1].x-pad-s[i].w);const z=s[s.length-1];if(z.x>W+pad){s.pop();}if(s[0].x>-pad*.5){const n=word(0,r.size);n.x=s[0].x-pad*1.6-n.w;s.unshift(n)}}
+    else{for(let i=1;i<s.length;i++)s[i].x=Math.max(s[i].x,s[i-1].x+s[i-1].w+pad);if(s[0].x+s[0].w<-pad)s.shift();const z=s[s.length-1];if(z.x+z.w<W+pad*.5)s.push(word(z.x+z.w+pad*1.6,r.size))}
+  }
+};
+const loop=(t)=>{if(paused)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  // push is how hard the page is being scrolled, from -1 to 1. It speeds up and scatters the titles.
+  const v=dt?(scrollY-lastY)/dt/2600:0;lastY=scrollY;push+=(Math.max(-1,Math.min(1,v))-push)*Math.min(1,dt*5);
+  draw(dt);requestAnimationFrame(loop)};
+const play=()=>{btn.textContent=paused?'Play background':'Pause background';if(!paused){last=performance.now();lastY=scrollY;requestAnimationFrame(loop)}};
+btn.onclick=()=>{paused=!paused;play()};
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY}});
+document.documentElement.addEventListener('pointerleave',()=>{mx=my=-9999});
+let ow=0;addEventListener('resize',()=>{if(innerWidth!==ow||innerHeight>H){ow=innerWidth;build();draw(0)}});
+const go=()=>{ow=innerWidth;build();draw(0)};
+go();play();
+document.fonts.load(font(80)).then(go,()=>{});
+
+// Scroll animations. Skipped when the device asks for less motion.
+if(!still.matches){
+  document.documentElement.classList.add('fx');
+  const clamp=(x)=>Math.max(0,Math.min(1,x)),ease=(x)=>1-(1-x)**3;
+  const split=(h)=>{const text=h.textContent;h.setAttribute('aria-label',text);h.innerHTML=text.split(' ').map(w=>`<span class="nb" aria-hidden="true">${[...w].map(c=>`<i>${c}</i>`).join('')}</span>`).join(' ');return[...h.querySelectorAll('i')].map(el=>({el,ch:el.textContent,x:R(-1,1),y:R(-1,.5),r:R(-1,1)}))};
+  const hero=document.getElementById('hero'),show=document.getElementById('show'),end=document.querySelector('.last');
+  const big=split(hero.querySelector('h1')),rest=[...hero.querySelectorAll('p')];
+  const steps=[...show.querySelectorAll('section')].map(el=>({el,l:split(el.querySelector('h2')),p:el.querySelector('p'),img:el.querySelector('img')}));
+  const face=document.getElementById('face'),bye=split(end.querySelector('h2')),byeP=end.querySelector('p');
+  // Heading letters flicker through the alphabet and settle from left to right. q runs 0 to 1.
+  const spell=(l,q)=>l.forEach((o,i)=>{const t=q*1.35-i/l.length;o.el.style.opacity=t>0?Math.min(1,.35+t*2):0;const c=t>.3||t<=0?o.ch:ABC[(i*7+Math.floor(t*40))%26].toLowerCase();if(o.el.textContent!==c)o.el.textContent=c});
+  const size=()=>{for(const l of[big,bye,...steps.map(s=>s.l)]){l.forEach(o=>{o.el.style.width='';o.el.textContent=o.ch});const w=l.map(o=>o.el.getBoundingClientRect().width/1);l.forEach((o,i)=>{o.el.style.width=w[i]+'px'})}};
+  let y=scrollY,busy=false;
+  const paint=()=>{
+    const vh=innerHeight,narrow=innerWidth<=720;
+    const a=clamp(y/(vh*.85));
+    big.forEach(o=>{o.el.style.transform=a?`translate(${o.x*a*innerWidth*.45}px,${o.y*a*vh*.7}px) rotate(${o.r*a*110}deg) scale(${1+a*.6})`:'';o.el.style.opacity=1-a**1.5});
+    rest.forEach(e=>{e.style.opacity=clamp(1-a*2.6);e.style.transform=`translateY(${-a*90}px)`});
+    // Each step comes in, holds, then leaves while the next one arrives.
+    const top=show.offsetTop,q=(y-top+vh*.75)/(show.offsetHeight-vh*.25)*3;
+    steps.forEach((s,i)=>{
+      const t=q-i+(i?.14:0),go=i<2?clamp((q-i-.76)/.32):0,come=ease(clamp(t/.42)),on=t>0&&go<1;
+      s.el.style.visibility=on?'visible':'hidden';if(!on)return;
+      spell(s.l,clamp((t-.14)/.36));
+      const side=i%2?-1:1;
+      s.p.style.opacity=clamp((t-.24)/.2)*clamp(1-go*2);s.p.style.transform=`translateY(${(1-clamp((t-.2)/.25))*30-go*60}px)`;
+      s.l[0].el.closest('h2').style.cssText=`opacity:${clamp(1-go*2)};transform:translateY(${-go*90}px)`;
+      const lean=narrow?0:side*-9*(1-go)*(1-clamp(t/.8));
+      s.img.style.transform=`translate3d(${narrow?0:side*(1-come)*160}px,${(1-come)*vh*.9-go*vh*.95}px,${-go*260}px) rotateX(${(1-come)*48-go*38}deg) rotateY(${lean}deg) rotateZ(${side*(1-come)*14-side*go*8}deg)`;
+    });
+    const z=clamp((y+vh-end.offsetTop)/vh);
+    spell(bye,clamp((z-.35)/.55));face.classList.toggle('wink',z>.92);byeP.style.opacity=clamp((z-.75)/.2);
+  };
+  // Ease towards the real scroll position so a mouse wheel looks smooth.
+  let was=0;
+  const glide=(t)=>{const dt=Math.min(.05,(t-was)/1000);was=t;y+=(scrollY-y)*Math.min(1,dt*11);if(Math.abs(scrollY-y)<.4)y=scrollY;paint();if(y===scrollY)busy=false;else requestAnimationFrame(glide)};
+  const wake=()=>{if(!busy){busy=true;was=performance.now();requestAnimationFrame(glide)}};
+  addEventListener('scroll',wake,{passive:true});
+  const fit=()=>{size();paint()};
+  fit();document.fonts.ready.then(fit);addEventListener('load',fit);
+  let fw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==fw){fw=innerWidth;fit()}else wake()});
+}
+}
+</script>
+</body>
+</html>
